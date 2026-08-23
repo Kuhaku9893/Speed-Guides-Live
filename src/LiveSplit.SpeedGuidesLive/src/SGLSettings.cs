@@ -41,10 +41,14 @@ public partial class SGLSettings : UserControl
 
     public Color BackgroundColor { get { return m_backgroundColor; } }
     public Color TextColor { get { return m_textColor; } }
+    public bool LockWindowSize { get; private set; } = false;
 
     public delegate void ColorChangedEventHandler(Color color);
     public ColorChangedEventHandler BackgroundColorChangedEvent { get; set; }
     public ColorChangedEventHandler TextColorChangedEvent { get; set; }
+
+    public delegate void LockWindowSizeStateChangedEventHandler(bool isLock);
+    public LockWindowSizeStateChangedEventHandler LockWindowSizeStateChangedEvent { get; set; }
 
     public Point WindowPos { get { return m_windowPos; } set { m_windowPos = value; } }
     public Size WindowSize { get { return m_windowSize; } set { m_windowSize = value; } }
@@ -75,6 +79,7 @@ public partial class SGLSettings : UserControl
 
         backgroundColorDisplay.BackColor = m_backgroundColor;
         textColorDisplay.BackColor = m_textColor;
+        lockWindowSizeCheckBox.Checked = LockWindowSize;
 
         Load += Settings_Load;
         try
@@ -115,6 +120,7 @@ public partial class SGLSettings : UserControl
         settingsNode.AppendChild(ToElement(document, "TXTColor.R", m_textColor.R));
         settingsNode.AppendChild(ToElement(document, "TXTColor.G", m_textColor.G));
         settingsNode.AppendChild(ToElement(document, "TXTColor.B", m_textColor.B));
+        settingsNode.AppendChild(ToElement(document, "LockWindowSize", LockWindowSize));
 
         if (activeSplitTextCheckBox.Checked)
         {
@@ -150,6 +156,8 @@ public partial class SGLSettings : UserControl
         int txtColorG = settings["TXTColor.G"] != null ? int.Parse(settings["TXTColor.G"].InnerText) : m_textColor.G;
         int txtColorB = settings["TXTColor.B"] != null ? int.Parse(settings["TXTColor.B"].InnerText) : m_textColor.B;
         textColorDisplay.BackColor = m_textColor = Color.FromArgb(txtColorR, txtColorG, txtColorB);
+
+        lockWindowSizeCheckBox.Checked = settings["LockWindowSize"] != null ? bool.Parse(settings["LockWindowSize"].InnerText) : false;
 
         m_activeSplitTxtOutputPath = settings["ActiveSplitTxtPath"] != null ? settings["ActiveSplitTxtPath"].InnerText : "";
 
@@ -231,6 +239,12 @@ public partial class SGLSettings : UserControl
             textColorDisplay.BackColor = m_textColor = colorDialog1.Color;
             TextColorChangedEvent?.Invoke(m_textColor);
         }
+    }
+
+    private void lockWindowSizeCheckBox_CheckedChanged(object sender, EventArgs e)
+    {
+        LockWindowSize = lockWindowSizeCheckBox.Checked;
+        LockWindowSizeStateChangedEvent?.Invoke(LockWindowSize);
     }
 
     private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -470,4 +484,4 @@ public partial class SGLSettings : UserControl
         }
         dlg.Dispose();
     }
-	}
+}

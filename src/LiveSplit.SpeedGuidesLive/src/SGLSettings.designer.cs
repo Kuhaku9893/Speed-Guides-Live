@@ -63,6 +63,7 @@ partial class SGLSettings
 	this.activeSplitTextCheckBox = new System.Windows.Forms.CheckBox();
 	this.activeSplitTextPathBtn = new System.Windows.Forms.Button();
 	this.activeSplitTextPath = new System.Windows.Forms.TextBox();
+            this.lockWindowSizeCheckBox = new System.Windows.Forms.CheckBox();
 	this.groupBox.SuspendLayout();
 	((System.ComponentModel.ISupportInitialize)(this.fontSizeNumeric)).BeginInit();
 	this.groupBox1.SuspendLayout();
@@ -71,6 +72,7 @@ partial class SGLSettings
 	// 
 	// groupBox
 	// 
+            this.groupBox.Controls.Add(this.lockWindowSizeCheckBox);
 	this.groupBox.Controls.Add(this.textColorDisplay);
 	this.groupBox.Controls.Add(this.backgroundColorDisplay);
 	this.groupBox.Controls.Add(this.textColorButton);
@@ -84,7 +86,7 @@ partial class SGLSettings
 	this.groupBox.Margin = new System.Windows.Forms.Padding(2);
 	this.groupBox.Name = "groupBox";
 	this.groupBox.Padding = new System.Windows.Forms.Padding(2);
-	this.groupBox.Size = new System.Drawing.Size(459, 109);
+            this.groupBox.Size = new System.Drawing.Size(459, 133);
 	this.groupBox.TabIndex = 0;
 	this.groupBox.TabStop = false;
 	this.groupBox.Text = "Guide";
@@ -128,7 +130,7 @@ partial class SGLSettings
 	this.fontSizeNumeric.Location = new System.Drawing.Point(269, 27);
 	this.fontSizeNumeric.Margin = new System.Windows.Forms.Padding(2);
 	this.fontSizeNumeric.Name = "fontSizeNumeric";
-	this.fontSizeNumeric.Size = new System.Drawing.Size(37, 20);
+            this.fontSizeNumeric.Size = new System.Drawing.Size(37, 19);
 	this.fontSizeNumeric.TabIndex = 6;
 	this.fontSizeNumeric.ValueChanged += new System.EventHandler(this.fontSizeNumeric_ValueChanged);
 	// 
@@ -237,7 +239,7 @@ partial class SGLSettings
 	this.groupBox1.Controls.Add(this.label3);
 	this.groupBox1.Controls.Add(this.debugResizeButton);
 	this.groupBox1.Controls.Add(this.debugCenterButton);
-	this.groupBox1.Location = new System.Drawing.Point(10, 260);
+            this.groupBox1.Location = new System.Drawing.Point(10, 284);
 	this.groupBox1.Name = "groupBox1";
 	this.groupBox1.Size = new System.Drawing.Size(459, 101);
 	this.groupBox1.TabIndex = 18;
@@ -335,7 +337,7 @@ partial class SGLSettings
 	this.groupBox2.Controls.Add(this.activeSplitTextCheckBox);
 	this.groupBox2.Controls.Add(this.activeSplitTextPathBtn);
 	this.groupBox2.Controls.Add(this.activeSplitTextPath);
-	this.groupBox2.Location = new System.Drawing.Point(10, 164);
+            this.groupBox2.Location = new System.Drawing.Point(10, 188);
 	this.groupBox2.Name = "groupBox2";
 	this.groupBox2.Size = new System.Drawing.Size(459, 90);
 	this.groupBox2.TabIndex = 19;
@@ -433,6 +435,17 @@ partial class SGLSettings
 	this.activeSplitTextPath.TabIndex = 1;
 	this.activeSplitTextPath.TextChanged += new System.EventHandler(this.activeSplitTextPath_TextChanged);
 	// 
+            // lockWindowSizeCheckBox
+            // 
+            this.lockWindowSizeCheckBox.AutoSize = true;
+            this.lockWindowSizeCheckBox.Location = new System.Drawing.Point(14, 99);
+            this.lockWindowSizeCheckBox.Name = "lockWindowSizeCheckBox";
+            this.lockWindowSizeCheckBox.Size = new System.Drawing.Size(148, 16);
+            this.lockWindowSizeCheckBox.TabIndex = 13;
+            this.lockWindowSizeCheckBox.Text = "Lock Guide Window Size";
+            this.lockWindowSizeCheckBox.UseVisualStyleBackColor = true;
+            this.lockWindowSizeCheckBox.CheckedChanged += new System.EventHandler(this.lockWindowSizeCheckBox_CheckedChanged);
+            // 
 	// SGLSettings
 	// 
 	this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -499,4 +512,5 @@ partial class SGLSettings
 	private System.Windows.Forms.Button spreadsheetImport;
 	private System.Windows.Forms.Label label7;
 	private System.Windows.Forms.Label label8;
+    private System.Windows.Forms.CheckBox lockWindowSizeCheckBox;
 }

@@ -35,6 +35,7 @@ public partial class SGLGuideWindow : Form
     private Guide m_guide = null;
     private int m_yOffset = 0;
     private Brush m_backgroundBrush = new SolidBrush(Color.FromArgb(16, 16, 16));
+    private bool m_isLock = false;
 
     public SGLGuideWindow(SGLComponent component, Form parentForm, ILayout layout, Guide guide)
     {
@@ -71,10 +72,12 @@ public partial class SGLGuideWindow : Form
 
         OnBackgroundColorChanged(m_component.Settings.BackgroundColor);
         OnTextColorChanged(m_component.Settings.TextColor);
+        OnLockWindowSizeStateChanged(m_component.Settings.LockWindowSize);
 
         m_component.Settings.BackgroundColorChangedEvent += OnBackgroundColorChanged;
         m_component.Settings.TextColorChangedEvent += OnTextColorChanged;
         m_component.Settings.FontChangedEvent += OnFontChanged;
+        m_component.Settings.LockWindowSizeStateChangedEvent += OnLockWindowSizeStateChanged;
 
         // Debug
         m_component.Settings.DebugCenterEvent += OnDebugCenter;
@@ -91,6 +94,7 @@ public partial class SGLGuideWindow : Form
         m_component.Settings.BackgroundColorChangedEvent -= OnBackgroundColorChanged;
         m_component.Settings.TextColorChangedEvent -= OnTextColorChanged;
         m_component.Settings.FontChangedEvent -= OnFontChanged;
+        m_component.Settings.LockWindowSizeStateChangedEvent -= OnLockWindowSizeStateChanged;
 
         // Debug
         m_component.Settings.DebugCenterEvent -= OnDebugCenter;
@@ -318,6 +322,11 @@ public partial class SGLGuideWindow : Form
             pos = PointToClient(pos);
             if (pos.X >= ClientSize.Width - s_gripResizeSize && pos.Y >= ClientSize.Height - s_gripResizeSize)
             {
+                if (m_isLock)
+                {
+                    return false;
+                }
+                
                 msg.Result = (IntPtr)HT_BOTTOMRIGHT;
                 return true;
             }
@@ -376,10 +385,15 @@ public partial class SGLGuideWindow : Form
         }
     }
 
+    private void OnLockWindowSizeStateChanged(bool isLock)
+    {
+        m_isLock = isLock;
+    }
+
     private void SetPosition(Point pos)
     {
         Location = pos;
-        if(null != m_component)
+        if (null != m_component)
         {
             m_component.Settings.WindowPos = pos;
         }
