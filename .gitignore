@@ -4,4 +4,5 @@ src/LiveSplit.SpeedGuidesLive/.vs/
 src/ext/libs/*.dll
 
 src/LiveSplit/
+src/Documents/
 *csproj.user
