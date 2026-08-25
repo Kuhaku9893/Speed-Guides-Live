@@ -35,6 +35,8 @@ public class SGLComponent : LogicComponent
         m_state.OnReset += M_state_OnReset;
         m_state.OnSkipSplit += M_state_OnSkipSplit;
         m_state.OnUndoSplit += M_state_OnUndoSplit;
+        m_state.OnPause  += M_state_OnPause;
+        m_state.OnResume += M_state_OnResume;
         m_state.RunManuallyModified += M_state_RunManuallyModified;
 
         Guide.GuideSavedEvent += OnGuideUpdated;
@@ -51,6 +53,8 @@ public class SGLComponent : LogicComponent
         m_state.OnReset -= M_state_OnReset;
         m_state.OnSkipSplit -= M_state_OnSkipSplit;
         m_state.OnUndoSplit -= M_state_OnUndoSplit;
+        m_state.OnPause  -= M_state_OnPause;
+        m_state.OnResume -= M_state_OnResume;
         m_state.RunManuallyModified -= M_state_RunManuallyModified;
 
         Guide.GuideSavedEvent -= OnGuideUpdated;
@@ -98,7 +102,7 @@ public class SGLComponent : LogicComponent
             }
 
             m_guideWindow.SetGuide(m_guide);
-            m_guideWindow.SetSplit(m_state.CurrentSplit, m_state.CurrentSplitIndex);
+            m_guideWindow.SetSplit(m_state.CurrentPhase, m_state.CurrentSplit, m_state.CurrentSplitIndex);
         }
         catch(System.Exception)
         {
@@ -145,6 +149,16 @@ public class SGLComponent : LogicComponent
     private void M_state_RunManuallyModified(object sender, EventArgs e)
     {
         LoadGuide();
+    }
+
+    private void M_state_OnPause(object sender, EventArgs e)
+    {
+        UpdateGuideWindow();
+    }
+
+    private void M_state_OnResume(object sender, EventArgs e)
+    {
+        UpdateGuideWindow();
     }
 
     private void LoadGuide()

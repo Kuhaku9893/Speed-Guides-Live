@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows.Forms;
 using System.Xml;
+using LiveSplit.Model;
 
 namespace LiveSplit.SpeedGuidesLive;
 
@@ -362,9 +364,8 @@ public partial class SGLSettings : UserControl
         m_activeSplitTxtOutputPath = activeSplitTextPath.Text;
     }
 
-
-		private void spreadsheetImport_Click(object sender, EventArgs e)
-		{
+	private void spreadsheetImport_Click(object sender, EventArgs e)
+	{
         try
         {
             using OpenFileDialog openFileDialog = new();
@@ -372,62 +373,86 @@ public partial class SGLSettings : UserControl
             openFileDialog.FilterIndex = 3;
             openFileDialog.RestoreDirectory = true;
 
-            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            if (openFileDialog.ShowDialog() != DialogResult.OK)
             {
-                string filePath = openFileDialog.FileName;
+                return;
+            }
 
+            string filePath = openFileDialog.FileName;
 
-                Stream fs = openFileDialog.OpenFile();
-                using StreamReader reader = new(fs);
-                Guide guide = m_component.Guide;
-                if (null != guide)
+            Stream fs = openFileDialog.OpenFile();
+            using StreamReader reader = new(fs);
+            Guide guide = m_component.Guide;
+            if (null == guide)
+            {
+                return;
+            }
+
+            // Copy all of the possible splits...
+            //  We do this just in case we have more than one split of the same name
+            List<Guide.Split> remainingSplits = [.. guide.Splits];
+            bool isPhase = false;
+            while (!reader.EndOfStream)
+            {
+                // この方法だと Note が複数行ある場合に正しくインポートできない
+                // 本家に元々ある処理なので、ここではとりあえずそのままにしておく
+                string line = reader.ReadLine();
+                int firstTabIndex = line.IndexOf('\t');
+                if (-1 == firstTabIndex)
                 {
-                    // Copy all of the possible splits...
-                    //  We do this just in case we have more than one split of the same name
-                    List<Guide.Split> remainingSplits = [..guide.Splits];
-                    while (!reader.EndOfStream)
+                    if (line == "#Phases")
                     {
-                        string line = reader.ReadLine();
-                        int firstTabIndex = line.IndexOf('\t');
-                        if (-1 == firstTabIndex)
-                        {
-                            continue;
-                        }
-
-                        string name = line.Substring(0, firstTabIndex);
-                        string note = ((line.Length - 1) != firstTabIndex) ? line.Substring(firstTabIndex + 1) : "";
-
-                        // Look for the first split with this name
-                        for (int i = 0; i < remainingSplits.Count; ++i)
-                        {
-                            if (remainingSplits[i].Name == name)
-                            {
-                                remainingSplits[i].Note = note;
-                                remainingSplits.RemoveAt(i);
-                                break;
-                            }
-                        }
+                        isPhase = true;
                     }
+                    
+                    continue;
+                }
 
-                    string existingFileName = Guide.SplitsPathToGuidePath(m_component.State.Run.FilePath);
-                    string backupFileName = System.IO.Path.GetDirectoryName(m_component.State.Run.FilePath) + "/" + System.IO.Path.GetFileNameWithoutExtension(m_component.State.Run.FilePath) + ".backup.sgl";
-                    if (File.Exists(existingFileName))
+                string name = line.Substring(0, firstTabIndex);
+                string note = ((line.Length - 1) != firstTabIndex) ? line.Substring(firstTabIndex + 1) : "";
+
+                if (isPhase)
+                {
+                    for (int i = 0; i < guide.Phases.Count; ++i)
                     {
-                        try
+                        if (guide.Phases[i].Name.ToString() == name)
                         {
-                            File.Copy(existingFileName, backupFileName, true);
-                            guide.Save(m_component.State.Run.FilePath);
-                            System.Windows.Forms.MessageBox.Show(this, "We saved a backup of your old guide file at:\n\n\"" + backupFileName + "\"", "Guide succesfully imported");
+                            guide.Phases[i].Note = note;
                         }
-                        catch (System.Exception)
-                        {
-                        }
-                    }
-                    else
-                    {
-                        guide.Save(m_component.State.Run.FilePath);
                     }
                 }
+                else
+                {
+                    // Look for the first split with this name
+                    for (int i = 0; i < remainingSplits.Count; ++i)
+                    {
+                        if (remainingSplits[i].Name == name)
+                        {
+                            remainingSplits[i].Note = note;
+                            remainingSplits.RemoveAt(i);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            string existingFileName = Guide.SplitsPathToGuidePath(m_component.State.Run.FilePath);
+            string backupFileName = System.IO.Path.GetDirectoryName(m_component.State.Run.FilePath) + "/" + System.IO.Path.GetFileNameWithoutExtension(m_component.State.Run.FilePath) + ".backup.sgl";
+            if (File.Exists(existingFileName))
+            {
+                try
+                {
+                    File.Copy(existingFileName, backupFileName, true);
+                    guide.Save(m_component.State.Run.FilePath);
+                    System.Windows.Forms.MessageBox.Show(this, "We saved a backup of your old guide file at:\n\n\"" + backupFileName + "\"", "Guide succesfully imported");
+                }
+                catch (System.Exception)
+                {
+                }
+            }
+            else
+            {
+                guide.Save(m_component.State.Run.FilePath);
             }
         }
         catch (System.Exception exception) 
@@ -436,52 +461,70 @@ public partial class SGLSettings : UserControl
         }
     }
 
-		private void spreadsheetExport_Click(object sender, EventArgs e)
-		{
-        SaveFileDialog dlg = new();
-        if (DialogResult.OK == dlg.ShowDialog(this))
+    private string buildOutpuFile(string name, string note)
+    {
+        if (name.Contains('\t'))
         {
-            string fileName = dlg.FileName;
-            fileName = System.IO.Path.GetDirectoryName(fileName) + "/" + System.IO.Path.GetFileNameWithoutExtension(fileName) + ".tsv";
+            System.Windows.Forms.MessageBox.Show(this, "You have a split name with a tab in it and cannot export...\nPlease remove any tabs from your split names, and try again\nSplit Name: \"" + name + "\"", "Export Failed!");
+            return "";
+        }
 
-            string outputFile = "";
-            Guide guide = m_component.Guide;
-            if (null != guide)
+        return name + '\t' + note + '\n';
+    }
+
+    private void spreadsheetExport_Click(object sender, EventArgs e)
+	{
+        using SaveFileDialog dlg = new();
+        dlg.Filter = "tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt|All files (*.*)|*.*";
+        if (DialogResult.OK != dlg.ShowDialog(this))
+        {
+            return;
+        }
+
+        string fileName = dlg.FileName;
+        //fileName = System.IO.Path.GetDirectoryName(fileName) + "/" + System.IO.Path.GetFileNameWithoutExtension(fileName) + ".tsv";
+
+        StringBuilder outputFile = new();
+        Guide guide = m_component.Guide;
+        if (null != guide)
+        {
+            outputFile.Append("#Guides\n");
+            for (int i = 0; i < guide.Splits.Count; ++i)
             {
-                for (int i = 0; i < guide.Splits.Count; ++i)
+                string addline = buildOutpuFile(guide.Splits[i].Name, guide.Splits[i].Note);
+                if (string.IsNullOrEmpty(addline))
                 {
-                    if (0 != i)
-                    {
-                        outputFile += '\n';
-                    }
-                    string name = guide.Splits[i].Name;
-                    string note = guide.Splits[i].Note;
-
-                    if(name.Contains('\t'))
-						{
-                        System.Windows.Forms.MessageBox.Show(this, "You have a split name with a tab in it and cannot export...\nPlease remove any tabs from your split names, and try again\nSplit Name: \"" + name + "\"", "Export Failed!");
-                        return;
-                    }
-                    outputFile += name;
-                    outputFile += '\t';
-                    outputFile += note;
-                }
-            }
-
-            if (!File.Exists(fileName))
-            {
-                if (!Directory.Exists(System.IO.Path.GetDirectoryName(fileName)))
                     return;
+                }
+
+                outputFile.Append(addline);
             }
-            try
+
+            outputFile.Append("\n#Phases\n");
+            for (int i = 0; i < guide.Phases.Count; ++i)
             {
-                System.IO.File.WriteAllText(fileName, outputFile);
-            }
-            catch (Exception exception)
-            {
-                System.Windows.Forms.MessageBox.Show(this, "Failed to export tsv: " + exception.Message, "Export Failed!");
+                string addline = buildOutpuFile(guide.Phases[i].Name.ToString(), guide.Phases[i].Note);
+                if (string.IsNullOrEmpty(addline))
+                {
+                    return;
+                }
+
+                outputFile.Append(addline);
             }
         }
-        dlg.Dispose();
+
+        if (!File.Exists(fileName))
+        {
+            if (!Directory.Exists(System.IO.Path.GetDirectoryName(fileName)))
+                return;
+        }
+        try
+        {
+            System.IO.File.WriteAllText(fileName, outputFile.ToString());
+        }
+        catch (Exception exception)
+        {
+            System.Windows.Forms.MessageBox.Show(this, "Failed to export tsv: " + exception.Message, "Export Failed!");
+        }
     }
 }

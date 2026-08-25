@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace LiveSplit.SpeedGuidesLive;
@@ -153,7 +154,7 @@ public partial class SGLGuideEditor : Form
 
         int totalSplitCt = 30000 / s_elementHeight;
         int splitIndex = m_curPage * totalSplitCt;
-        int splitEndIndex = Math.Min(splitIndex + totalSplitCt, m_guide.Splits.Count);
+        int splitEndIndex = Math.Min(splitIndex + totalSplitCt, (m_guide.Splits.Count + m_guide.Phases.Count));
         int childHeight = s_elementHeight * (splitEndIndex - splitIndex) + 10;
         childHeight = Math.Min(childHeight, 30010);
 
@@ -162,7 +163,20 @@ public partial class SGLGuideEditor : Form
         int index = 0;
         for(; splitIndex < splitEndIndex; ++splitIndex)
         {
-            Guide.Split split = m_guide.Splits[splitIndex];
+            bool isPhase = splitIndex >= m_guide.Splits.Count;
+            
+            Guide.Phase phase;
+            Guide.Split split;
+            if (isPhase)
+            {
+                phase = m_guide.Phases[splitIndex - m_guide.Splits.Count];
+                split = null;
+            }
+            else
+            {
+                phase = null;
+                split = m_guide.Splits[splitIndex];
+            }
 
             int yPos = index * s_elementHeight + 5;
             int bot = yPos + s_elementHeight + 5;
@@ -192,16 +206,24 @@ public partial class SGLGuideEditor : Form
 
             ele.textBox.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
 
-            ele.label.Text = split.Name;
+            ele.label.Text = isPhase ? phase.Name.ToString() : split.Name;
             ele.label.Left = 3;
             ele.label.Top = yPos;
             ele.label.Size = new Size((int)((1.0f - textBoxWidthPct) * (float)childPanel.Width), ele.label.Size.Height);
             ele.label.BackColor = System.Drawing.Color.Transparent;
 
             ele.textBox.Multiline = true;
-            split.Note = split.Note.Replace("\r\n", "\n");
-            split.Note = split.Note.Replace("\n", "\r\n");
-            ele.textBox.Text = split.Note;
+            string note = isPhase ? phase.Note : split.Note;
+            string normalizeNote = Guide.NormalizeNewlinesForString(note);
+            ele.textBox.Text = normalizeNote;
+            if (isPhase)
+            {
+                phase.Note = normalizeNote;
+            }
+            else
+            {
+                split.Note = normalizeNote;
+            }
 
             ele.textBox.Left = (int)((1.0f - textBoxWidthPct) * (float)childPanel.Width);
             ele.textBox.Top = yPos;
@@ -210,10 +232,15 @@ public partial class SGLGuideEditor : Form
             ele.textBox.BringToFront();
             ele.textBox.TextChanged += (sender, e) =>
             {
-                string text = ele.textBox.Text;
-                text = text.Replace("\r\n", "\n");
-                text = text.Replace("\n", "\r\n");
-                split.Note = text;
+                string normalizeText = Guide.NormalizeNewlinesForString(ele.textBox.Text);
+                if (isPhase)
+                {
+                    phase.Note = normalizeText;
+                }
+                else
+                {
+                    split.Note = normalizeText;
+                }
             };
 
             ele.editButton.Size = new Size(64, 32);
@@ -253,6 +280,7 @@ public partial class SGLGuideEditor : Form
     {
         guide.Name = state.Run.GameName;
         guide.Category = state.Run.CategoryName;
+
         List<Guide.Split> prevSplits = guide.Splits;
         guide.Splits = [];
         foreach (ISegment split in state.Run)
@@ -275,13 +303,22 @@ public partial class SGLGuideEditor : Form
                 guide.Splits.Add(new Guide.Split(split.Name));
             }
         }
+
+        if (guide.Phases.Count != Enum.GetValues(typeof(TimerPhase)).Length)
+        {
+            guide.Phases = [];
+            foreach (TimerPhase phase in Enum.GetValues(typeof(TimerPhase)))
+            {
+                guide.Phases.Add(new(phase));
+            }
+        }
     }
 
     private void ValidateGuide()
     {
         ValidateGuide(m_guide, m_state);
         m_curPage = 0;
-        m_totalPages = s_elementHeight * m_guide.Splits.Count / 30000;
+        m_totalPages = s_elementHeight * (m_guide.Splits.Count + m_guide.Phases.Count) / 30000;
         pageTxt.Text = (m_curPage + 1).ToString() + "/" + (m_totalPages + 1).ToString();
     }
 

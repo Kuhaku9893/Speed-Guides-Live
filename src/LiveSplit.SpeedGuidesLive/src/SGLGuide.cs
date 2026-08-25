@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiveSplit.Model;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
@@ -30,9 +31,29 @@ public class Guide
         }
     }
 
+    public class Phase
+    {
+        [XmlElement("Name")]
+        public TimerPhase Name;
+        [XmlElement("Note")]
+        public string Note = "";
+
+        public Phase(TimerPhase name)
+        {
+            Name = name;
+        }
+
+        public Phase()
+        {
+        }
+    }
+
     [XmlArray("Splits")]
     [XmlArrayItem("Split")]
     public List<Split> Splits = [];
+    [XmlArray("Phases")]
+    [XmlArrayItem("Phase")]
+    public List<Phase> Phases = [];
     [XmlElement("Name")]
     public string Name = "";
     [XmlElement("Category")]
@@ -47,6 +68,18 @@ public class Guide
         string guidePath = splitsPath;
         guidePath = Path.GetDirectoryName(guidePath) + "/" + Path.GetFileNameWithoutExtension(splitsPath) + ".sgl";
         return guidePath;
+    }
+
+    public static string NormalizeNewlinesForString(string text)
+    {
+        string temp = text.Replace("\r\n", "\n");
+        return temp       .Replace("\n", "\r\n");
+    }
+
+    public static string NormalizeNewlinesForXml(string text)
+    {
+        string temp = text.Replace("\n", "\r\n");
+        return temp       .Replace("\r\n", "\n");
     }
 
     public static Guide Load(string splitsPath)
@@ -99,8 +132,11 @@ public class Guide
                 // To normalize newlines
                 foreach (Split split in guide.Splits)
                 {
-                    split.Note = split.Note.Replace("\r\n", "\n");
-                    split.Note = split.Note.Replace("\n", "\r\n");
+                    split.Note = NormalizeNewlinesForString(split.Note);
+                }
+                foreach (Phase phase in guide.Phases)
+                {
+                    phase.Note = NormalizeNewlinesForString(phase.Note);
                 }
 
                 return guide;
@@ -128,8 +164,11 @@ public class Guide
         // To normalize newlines
         foreach (Split split in Splits)
         {
-            split.Note = split.Note.Replace("\n", "\r\n");
-            split.Note = split.Note.Replace("\r\n", "\n");
+            split.Note = NormalizeNewlinesForXml(split.Note);
+        }
+        foreach (Phase phase in Phases)
+        {
+            phase.Note = NormalizeNewlinesForXml(phase.Note);
         }
 
         try
@@ -155,8 +194,11 @@ public class Guide
         // To normalize newlines
         foreach (Split split in Splits)
         {
-            split.Note = split.Note.Replace("\r\n", "\n");
-            split.Note = split.Note.Replace("\n", "\r\n");
+            split.Note = NormalizeNewlinesForString(split.Note);
+        }
+        foreach (Phase phase in Phases)
+        {
+            phase.Note = NormalizeNewlinesForString(phase.Note);
         }
 
         // If this was a success then publish an event

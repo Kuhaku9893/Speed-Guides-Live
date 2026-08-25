@@ -124,7 +124,7 @@ public partial class SGLGuideWindow : Form
         base.OnClosed(e);
     }
 
-    public void SetSplit(ISegment split, int splitIndex)
+    public void SetSplit(TimerPhase phase, ISegment split, int splitIndex)
     {
         m_currentSplit = split;
         m_currentSplitIndex = null == split ? -1 : m_currentSplitIndex;
@@ -134,15 +134,32 @@ public partial class SGLGuideWindow : Form
             try
             {
                 ClearLabels();
-                if (null != split)
-                {
-                    if (m_guide.Splits.Count > splitIndex && 0 <= splitIndex)
-                    {
-                        AddLabel(m_guide.Splits[splitIndex].Note);
 
-                        UpdateActiveSplitTxt(m_guide.Splits[splitIndex].Note);
+                if (m_guide is null)
+                {
+                    return;
+                }
+                
+                string note = m_guide.Phases[(int)phase].Note;
+                if ((phase is TimerPhase.Running) ||
+                    (phase is TimerPhase.Paused && string.IsNullOrEmpty(note)))
+                {
+                    if (null != split)
+                    {
+                        if (m_guide.Splits.Count > splitIndex && 0 <= splitIndex)
+                        {
+                            note = m_guide.Splits[splitIndex].Note;
+                        }
+
+                        if (string.IsNullOrEmpty(note))
+                        {
+                            note = m_guide.Phases[(int)phase].Note;
+                        }
                     }
                 }
+
+                AddLabel(note);
+                UpdateActiveSplitTxt(note);
             }
             catch (System.Exception)
             {
