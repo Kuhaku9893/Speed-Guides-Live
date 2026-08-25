@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiveSplit.UI;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -6,7 +7,6 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
-using LiveSplit.Model;
 
 namespace LiveSplit.SpeedGuidesLive;
 
@@ -29,7 +29,8 @@ public partial class SGLSettings : UserControl
 
     private Font m_guideFont = null;
 
-    private Color m_backgroundColor = Color.FromArgb(16, 16, 16);
+    // 本家と違うことを分かりやすくするために、背景色の初期値を本家と変えておく
+    private Color m_backgroundColor = Color.FromArgb(0, 0, 24);
     private Color m_textColor = Color.FromArgb(255, 255, 255);
 
     private Point m_windowPos = new(20, 20);
@@ -79,8 +80,8 @@ public partial class SGLSettings : UserControl
         fontComboBox.SelectedItem = m_fontName;
         fontSizeNumeric.Value = m_fontSize;
 
-        backgroundColorDisplay.BackColor = m_backgroundColor;
-        textColorDisplay.BackColor = m_textColor;
+        backgroundColorButton.BackColor = m_backgroundColor;
+        textColorButton.BackColor = m_textColor;
         lockWindowSizeCheckBox.Checked = LockWindowSize;
 
         Load += Settings_Load;
@@ -152,12 +153,12 @@ public partial class SGLSettings : UserControl
         int bgColorR = settings["BGColor.R"] != null ? int.Parse(settings["BGColor.R"].InnerText) : m_backgroundColor.R;
         int bgColorG = settings["BGColor.G"] != null ? int.Parse(settings["BGColor.G"].InnerText) : m_backgroundColor.G;
         int bgColorB = settings["BGColor.B"] != null ? int.Parse(settings["BGColor.B"].InnerText) : m_backgroundColor.B;
-        backgroundColorDisplay.BackColor = m_backgroundColor = Color.FromArgb(bgColorR, bgColorG, bgColorB);
+        backgroundColorButton.BackColor = m_backgroundColor = Color.FromArgb(bgColorR, bgColorG, bgColorB);
 
         int txtColorR = settings["TXTColor.R"] != null ? int.Parse(settings["TXTColor.R"].InnerText) : m_textColor.R;
         int txtColorG = settings["TXTColor.G"] != null ? int.Parse(settings["TXTColor.G"].InnerText) : m_textColor.G;
         int txtColorB = settings["TXTColor.B"] != null ? int.Parse(settings["TXTColor.B"].InnerText) : m_textColor.B;
-        textColorDisplay.BackColor = m_textColor = Color.FromArgb(txtColorR, txtColorG, txtColorB);
+        textColorButton.BackColor = m_textColor = Color.FromArgb(txtColorR, txtColorG, txtColorB);
 
         lockWindowSizeCheckBox.Checked = settings["LockWindowSize"] != null ? bool.Parse(settings["LockWindowSize"].InnerText) : false;
 
@@ -225,22 +226,39 @@ public partial class SGLSettings : UserControl
 
     private void backgroundColorButton_Click(object sender, EventArgs e)
     {
-        colorDialog1.Color = m_backgroundColor;
-        if(colorDialog1.ShowDialog() == DialogResult.OK)
+        Button button = sender as Button;
+        (bool isChanged, Color newColor) = ChangeColorOrNot(button, m_backgroundColor);
+
+        if (isChanged)
         {
-            backgroundColorDisplay.BackColor = m_backgroundColor = colorDialog1.Color;
+            m_backgroundColor = newColor;
             BackgroundColorChangedEvent?.Invoke(m_backgroundColor);
         }
     }
 
     private void textColorButton_Click(object sender, EventArgs e)
     {
-        colorDialog1.Color = m_backgroundColor;
-        if (colorDialog1.ShowDialog() == DialogResult.OK)
+        Button button = sender as Button;
+        (bool isChanged, Color newColor) = ChangeColorOrNot(button, m_textColor);
+        
+        if (isChanged)
         {
-            textColorDisplay.BackColor = m_textColor = colorDialog1.Color;
+            m_textColor = newColor;
             TextColorChangedEvent?.Invoke(m_textColor);
         }
+    }
+
+    private (bool, Color) ChangeColorOrNot(Button button, Color oldColor)
+    {
+        SettingsHelper.ColorButtonClick(button, this);
+
+        Color newColor = button.BackColor;
+        if (oldColor == newColor)
+        {
+            return (false, oldColor);
+        }
+
+        return (true, newColor);
     }
 
     private void lockWindowSizeCheckBox_CheckedChanged(object sender, EventArgs e)

@@ -29,17 +29,16 @@ partial class SGLSettings
     private void InitializeComponent()
     {
 	this.groupBox = new System.Windows.Forms.GroupBox();
-	this.textColorDisplay = new System.Windows.Forms.Panel();
-	this.backgroundColorDisplay = new System.Windows.Forms.Panel();
 	this.textColorButton = new System.Windows.Forms.Button();
 	this.backgroundColorButton = new System.Windows.Forms.Button();
+	this.textColorLabel = new System.Windows.Forms.Label();
+	this.backgroundColorLabel = new System.Windows.Forms.Label();
 	this.fontSizeNumeric = new System.Windows.Forms.NumericUpDown();
 	this.label2 = new System.Windows.Forms.Label();
 	this.label1 = new System.Windows.Forms.Label();
 	this.fontComboBox = new System.Windows.Forms.ComboBox();
 	this.editButton = new System.Windows.Forms.Button();
 	this.labelVersion = new System.Windows.Forms.Label();
-	this.colorDialog1 = new System.Windows.Forms.ColorDialog();
 	this.componentByLabel = new System.Windows.Forms.Label();
 	this.componentByNameLabel = new System.Windows.Forms.Label();
 	this.linkLabel1 = new System.Windows.Forms.LinkLabel();
@@ -63,7 +62,7 @@ partial class SGLSettings
 	this.activeSplitTextCheckBox = new System.Windows.Forms.CheckBox();
 	this.activeSplitTextPathBtn = new System.Windows.Forms.Button();
 	this.activeSplitTextPath = new System.Windows.Forms.TextBox();
-            this.lockWindowSizeCheckBox = new System.Windows.Forms.CheckBox();
+    this.lockWindowSizeCheckBox = new System.Windows.Forms.CheckBox();
 	this.groupBox.SuspendLayout();
 	((System.ComponentModel.ISupportInitialize)(this.fontSizeNumeric)).BeginInit();
 	this.groupBox1.SuspendLayout();
@@ -72,11 +71,11 @@ partial class SGLSettings
 	// 
 	// groupBox
 	// 
-            this.groupBox.Controls.Add(this.lockWindowSizeCheckBox);
-	this.groupBox.Controls.Add(this.textColorDisplay);
-	this.groupBox.Controls.Add(this.backgroundColorDisplay);
+    this.groupBox.Controls.Add(this.lockWindowSizeCheckBox);
 	this.groupBox.Controls.Add(this.textColorButton);
 	this.groupBox.Controls.Add(this.backgroundColorButton);
+	this.groupBox.Controls.Add(this.textColorLabel);
+	this.groupBox.Controls.Add(this.backgroundColorLabel);
 	this.groupBox.Controls.Add(this.fontSizeNumeric);
 	this.groupBox.Controls.Add(this.label2);
 	this.groupBox.Controls.Add(this.label1);
@@ -86,44 +85,46 @@ partial class SGLSettings
 	this.groupBox.Margin = new System.Windows.Forms.Padding(2);
 	this.groupBox.Name = "groupBox";
 	this.groupBox.Padding = new System.Windows.Forms.Padding(2);
-            this.groupBox.Size = new System.Drawing.Size(459, 133);
+    this.groupBox.Size = new System.Drawing.Size(459, 133);
 	this.groupBox.TabIndex = 0;
 	this.groupBox.TabStop = false;
 	this.groupBox.Text = "Guide";
 	// 
-	// textColorDisplay
-	// 
-	this.textColorDisplay.Location = new System.Drawing.Point(283, 59);
-	this.textColorDisplay.Name = "textColorDisplay";
-	this.textColorDisplay.Size = new System.Drawing.Size(23, 23);
-	this.textColorDisplay.TabIndex = 12;
-	// 
-	// backgroundColorDisplay
-	// 
-	this.backgroundColorDisplay.Location = new System.Drawing.Point(125, 59);
-	this.backgroundColorDisplay.Name = "backgroundColorDisplay";
-	this.backgroundColorDisplay.Size = new System.Drawing.Size(23, 23);
-	this.backgroundColorDisplay.TabIndex = 11;
-	// 
 	// textColorButton
 	// 
-	this.textColorButton.Location = new System.Drawing.Point(172, 59);
+	this.textColorButton.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+	this.textColorButton.Location = new System.Drawing.Point(283, 59);
 	this.textColorButton.Name = "textColorButton";
-	this.textColorButton.Size = new System.Drawing.Size(105, 23);
-	this.textColorButton.TabIndex = 10;
-	this.textColorButton.Text = "Text Color";
-	this.textColorButton.UseVisualStyleBackColor = true;
+	this.textColorButton.Size = new System.Drawing.Size(23, 23);
+	this.textColorButton.TabIndex = 12;
+	this.textColorButton.UseVisualStyleBackColor = false;
 	this.textColorButton.Click += new System.EventHandler(this.textColorButton_Click);
-	// 
-	// backgroundColorButton
-	// 
-	this.backgroundColorButton.Location = new System.Drawing.Point(14, 59);
+    // 
+    // backgroundColorButton
+    // 
+    this.backgroundColorButton.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+    this.backgroundColorButton.Location = new System.Drawing.Point(125, 59);
 	this.backgroundColorButton.Name = "backgroundColorButton";
-	this.backgroundColorButton.Size = new System.Drawing.Size(105, 23);
-	this.backgroundColorButton.TabIndex = 9;
-	this.backgroundColorButton.Text = "Background Color";
-	this.backgroundColorButton.UseVisualStyleBackColor = true;
+	this.backgroundColorButton.Size = new System.Drawing.Size(23, 23);
+	this.backgroundColorButton.TabIndex = 11;
+	this.backgroundColorButton.UseVisualStyleBackColor = false;
 	this.backgroundColorButton.Click += new System.EventHandler(this.backgroundColorButton_Click);
+	// 
+	// textColorLabel
+	// 
+	this.textColorLabel.Location = new System.Drawing.Point(208, 64);
+	this.textColorLabel.Name = "textColorLabel";
+	this.textColorLabel.Size = new System.Drawing.Size(105, 23);
+	this.textColorLabel.TabIndex = 10;
+	this.textColorLabel.Text = "Text Color";
+	// 
+	// backgroundColorLabel
+	// 
+	this.backgroundColorLabel.Location = new System.Drawing.Point(11, 64);
+	this.backgroundColorLabel.Name = "backgroundColorLabel";
+	this.backgroundColorLabel.Size = new System.Drawing.Size(105, 23);
+	this.backgroundColorLabel.TabIndex = 9;
+	this.backgroundColorLabel.Text = "Background Color";
 	// 
 	// fontSizeNumeric
 	// 
@@ -484,11 +485,10 @@ partial class SGLSettings
     private System.Windows.Forms.Label label2;
     private System.Windows.Forms.Label label1;
     private System.Windows.Forms.ComboBox fontComboBox;
-    private System.Windows.Forms.Panel textColorDisplay;
-    private System.Windows.Forms.Panel backgroundColorDisplay;
     private System.Windows.Forms.Button textColorButton;
     private System.Windows.Forms.Button backgroundColorButton;
-    private System.Windows.Forms.ColorDialog colorDialog1;
+    private System.Windows.Forms.Label textColorLabel;
+    private System.Windows.Forms.Label backgroundColorLabel;
     private System.Windows.Forms.Label componentByLabel;
     private System.Windows.Forms.Label componentByNameLabel;
     private System.Windows.Forms.LinkLabel linkLabel1;
