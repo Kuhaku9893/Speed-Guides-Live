@@ -12,9 +12,6 @@ namespace LiveSplit.SpeedGuidesLive;
 
 public partial class SGLSettings : UserControl
 {
-    private const string s_xmlURL = "Components/LiveSplit.SpeedGuidesLive.xml";
-
-    public static string XmlURL { get { return s_xmlURL; } }
     private static Size s_startingSize = new(469, 265);
     public static Size StartingSize { get { return s_startingSize; } }
 
@@ -64,6 +61,10 @@ public partial class SGLSettings : UserControl
     public delegate void DebugResizeEventHandler();
     public DebugResizeEventHandler DebugResizeEvent { get; set; }
 
+    private const string versionLink = "https://github.com/Kuhaku9893/Speed-Guides-Live";
+    private const string autherLink = "https://soushinsoujin989.blogspot.com/";
+    private const string issueLink = "https://soushinsoujin989.blogspot.com/2021/08/livesplit_76.html";
+
     public SGLSettings(SGLComponent component)
     {
         m_component = component;
@@ -108,6 +109,7 @@ public partial class SGLSettings : UserControl
     private void Settings_Load(object sender, EventArgs e)
     {
         labelVersionText.Text = SGLFactory.VersionString;
+        linkLabel1.Text = $"({autherLink})";
     }
 
     public System.Xml.XmlNode GetSettings(System.Xml.XmlDocument document)
@@ -269,12 +271,17 @@ public partial class SGLSettings : UserControl
 
     private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        System.Diagnostics.Process.Start("http://www.nightgamedev.com/");
+        System.Diagnostics.Process.Start(autherLink);
     }
 
     private void labelVersionText_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        System.Diagnostics.Process.Start("https://github.com/iNightfaller/SpeedGuidesLive");
+        System.Diagnostics.Process.Start(versionLink);
+    }
+
+    private void requestLink_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+    {
+        System.Diagnostics.Process.Start(issueLink);
     }
 
     private void debugCenterButton_Click(object sender, EventArgs e)
@@ -335,11 +342,6 @@ public partial class SGLSettings : UserControl
             height = SGLGuideWindow.GuideWindow.ClientSize.Height;
         }
         debugWindowSizeLabel.Text = "(" + width.ToString() + ", " + height.ToString() + ")";
-    }
-
-    private void requestLink_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-        System.Diagnostics.Process.Start("https://goo.gl/forms/XUd9JOLfXMFVSaUJ2");
     }
 
     private void UpdateActiveSplitTextComponents()

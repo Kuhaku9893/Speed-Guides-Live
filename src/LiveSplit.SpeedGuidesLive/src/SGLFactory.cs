@@ -10,23 +10,18 @@ namespace LiveSplit.SpeedGuidesLive;
 class SGLFactory : IComponentFactory
 {
     private const int s_versionMajor = 1;
-    private const int s_versionMinor = 3;
-    private const int s_versionPatch = 1;
+    private const int s_versionMinor = 0;
+    private const int s_versionPatch = 0;
 
-    public static string VersionString
-    {
-        get { return s_versionMajor.ToString() + '.' + s_versionMinor + '.' + s_versionPatch; }
-    }
-
-    private const string s_updateURL = "https://github.com/iNightfaller/SpeedGuidesLive";
+    public static string VersionString => $"{s_versionMajor}.{s_versionMinor}.{s_versionPatch}";
 
 #region IComponentFactory Interface
     public string ComponentName { get { return SGLComponent.Name; } }
     public string Description { get { return SGLComponent.Description; } }
     public ComponentCategory Category { get { return ComponentCategory.Other; } }
-    public string UpdateName { get { return "TODO: SGLFactory.UpdateName"; } }
-    public string XMLURL { get { return SGLSettings.XmlURL; } }
-    public string UpdateURL { get { return s_updateURL; } }
+    public string UpdateName => ComponentName;
+    public string XMLURL => "";
+    public string UpdateURL => "";
     public Version Version { get { return Version.Parse(VersionString); } }
     public IComponent Create(LiveSplitState state) { return new SGLComponent(state); }
 #endregion

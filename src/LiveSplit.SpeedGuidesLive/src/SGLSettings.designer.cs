@@ -205,7 +205,7 @@ partial class SGLSettings
 	this.componentByNameLabel.Name = "componentByNameLabel";
 	this.componentByNameLabel.Size = new System.Drawing.Size(57, 13);
 	this.componentByNameLabel.TabIndex = 15;
-	this.componentByNameLabel.Text = "iNightfall";
+	this.componentByNameLabel.Text = "Kuhaku";
 	// 
 	// linkLabel1
 	// 
@@ -216,14 +216,14 @@ partial class SGLSettings
 	this.linkLabel1.Size = new System.Drawing.Size(161, 13);
 	this.linkLabel1.TabIndex = 16;
 	this.linkLabel1.TabStop = true;
-	this.linkLabel1.Text = "(http://www.nightgamedev.com)";
+	this.linkLabel1.Text = "(https://soushinsoujin989.blogspot.com/)";
 	this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
 	// 
 	// labelVersionText
 	// 
 	this.labelVersionText.AutoSize = true;
 	this.labelVersionText.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-	this.labelVersionText.Location = new System.Drawing.Point(56, 7);
+	this.labelVersionText.Location = new System.Drawing.Point(56, 4);
 	this.labelVersionText.Name = "labelVersionText";
 	this.labelVersionText.Size = new System.Drawing.Size(34, 15);
 	this.labelVersionText.TabIndex = 17;
@@ -319,7 +319,7 @@ partial class SGLSettings
 	// 
 	this.requestLink.AutoSize = true;
 	this.requestLink.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-	this.requestLink.Location = new System.Drawing.Point(13, 29);
+	this.requestLink.Location = new System.Drawing.Point(9, 27);
 	this.requestLink.Name = "requestLink";
 	this.requestLink.Size = new System.Drawing.Size(177, 15);
 	this.requestLink.TabIndex = 20;
@@ -338,7 +338,7 @@ partial class SGLSettings
 	this.groupBox2.Controls.Add(this.activeSplitTextCheckBox);
 	this.groupBox2.Controls.Add(this.activeSplitTextPathBtn);
 	this.groupBox2.Controls.Add(this.activeSplitTextPath);
-            this.groupBox2.Location = new System.Drawing.Point(10, 188);
+    this.groupBox2.Location = new System.Drawing.Point(10, 188);
 	this.groupBox2.Name = "groupBox2";
 	this.groupBox2.Size = new System.Drawing.Size(459, 90);
 	this.groupBox2.TabIndex = 19;
