@@ -235,7 +235,7 @@ namespace LiveSplit.SpeedGuidesLive
 
         private void textColorButton_Click(object sender, EventArgs e)
         {
-            colorDialog1.Color = m_backgroundColor;
+            colorDialog1.Color = m_textColor;
             if (colorDialog1.ShowDialog() == DialogResult.OK)
             {
                 textColorDisplay.BackColor = m_textColor = colorDialog1.Color;
