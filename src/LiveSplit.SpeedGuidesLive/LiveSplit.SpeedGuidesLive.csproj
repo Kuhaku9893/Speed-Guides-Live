@@ -115,6 +115,9 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>xcopy /Y "$(TargetPath)" "$(SolutionDir)..\LiveSplit\Components\"</PostBuildEvent>
+    <PostBuildEvent>xcopy /Y "$(TargetPath)" "$(SolutionDir)..\LiveSplit\Components\"
+if "$(ConfigurationName)" == "Release" (
+    xcopy /Y /V "$(TargetPath)" "$(SolutionDir)..\Documents\"
+)</PostBuildEvent>
   </PropertyGroup>
 </Project>

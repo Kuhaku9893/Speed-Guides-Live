@@ -1,3 +1,49 @@
+
+# Speed Guides Live_Plus
+
+## 概要
+
+[Speed Guides Live](https://github.com/iNightfaller/Speed-Guides-Live) の改造版です。<br>
+version 1.3.1 をベースにして次の機能を追加しています。
+- 計測前、完走状態、ポーズ中にも任意のテキストを表示可能
+- 計測中のデフォルトテキストを設定可能
+- 色選択ダイアログを Livesplit 標準のものに変更
+- テキスト表示ウィンドウのサイズ固定機能を追加
+
+### 表示の優先順位
+その欄が空欄だった場合に次の優先順位のテキストが適用されます。
+- 計測前
+  1. Not Runnning 欄のテキスト
+- 完走状態
+  1. Ended 欄のテキスト
+- ポーズ中
+  1. Pause 欄のテキスト
+  1. その区間のテキスト
+- 計測中
+  1. その区間のテキスト
+  1. Running 欄のテキスト
+
+## 既知の不具合・仕様
+
+インポート機能にてひとつの欄で複数行あるテキストを読み込むと、そのテキストの最初の一行目のみをインポートします。これは本家 Speed Guides Live の挙動のままです。
+
+## ライセンス
+
+このコンポーネントは GNU ライセンスでの配布です。<br>
+私が公開・配布している他のコンポーネントの利用規約とは異なりますのでご注意ください。
+
+## 連絡先
+
+この改造版に対する不具合報告、改善要望などありましたら、[Issues](https://github.com/Kuhaku9893/Speed-Guides-Live/issues) までお願いします。<br>
+ただし、不具合や改善に必ずしも対応する・できるとは限らないことをご了承ください。
+
+次の連絡先からでも大丈夫ですので、お好きな所からご連絡ください。<br>
+ブログ：https://soushinsoujin989.blogspot.com/ <br>
+X (Twitter)：https://twitter.com/Kuhaku81377446
+
+***
+
+次の行以降、本家 Speed Guides Live の README です。
 # SpeedGuidesLive
 
 Component for LiveSplit which allows the user to create a guide for any given speedrun.
