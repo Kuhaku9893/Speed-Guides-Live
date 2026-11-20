@@ -1,8 +1,10 @@
 src/LiveSplit.SpeedGuidesLive/bin/
 src/LiveSplit.SpeedGuidesLive/obj/
+src/LiveSplit.SpeedGuidesLive/TestResults/
 src/LiveSplit.SpeedGuidesLive/.vs/
 src/ext/libs/*.dll
 
 src/LiveSplit/
 src/Documents/
+src/Test/
 *csproj.user

@@ -61,6 +61,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="src\IOHelper.cs" />
     <Compile Include="src\NoScrollPanel.cs">
       <SubType>Component</SubType>
     </Compile>

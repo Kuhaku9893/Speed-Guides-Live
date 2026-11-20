@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
@@ -64,6 +63,10 @@ public partial class SGLSettings : UserControl
     private const string versionLink = "https://github.com/Kuhaku9893/Speed-Guides-Live";
     private const string autherLink = "https://soushinsoujin989.blogspot.com/";
     private const string issueLink = "https://soushinsoujin989.blogspot.com/2021/08/livesplit_76.html";
+
+    // オリジナル版との互換性のために tsv にも対応するけど、この改造版では csv を優先
+    // 拡張子の指定が txt の場合は csv として入力・出力するが、拡張子は txt
+    private const string DIALOG_FILTER = "comma-separated files (*.csv)|*.csv|tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt";
 
     public SGLSettings(SGLComponent component)
     {
@@ -384,13 +387,12 @@ public partial class SGLSettings : UserControl
         m_activeSplitTxtOutputPath = activeSplitTextPath.Text;
     }
 
-	private void spreadsheetImport_Click(object sender, EventArgs e)
+    private void spreadsheetImport_Click(object sender, EventArgs e)
 	{
         try
         {
             using OpenFileDialog openFileDialog = new();
-            openFileDialog.Filter = "tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt|All files (*.*)|*.*";
-            openFileDialog.FilterIndex = 3;
+            openFileDialog.Filter = DIALOG_FILTER;
             openFileDialog.RestoreDirectory = true;
 
             if (openFileDialog.ShowDialog() != DialogResult.OK)
@@ -399,9 +401,10 @@ public partial class SGLSettings : UserControl
             }
 
             string filePath = openFileDialog.FileName;
+            bool isTsv = System.IO.Path.GetExtension(filePath) == ".tsv";
+            Func<Stream, IEnumerable<string[]>> ReadRecord;
+            ReadRecord = isTsv ? IOHelper.ReadTsvRecord : IOHelper.ReadCsvRecord;
 
-            Stream fs = openFileDialog.OpenFile();
-            using StreamReader reader = new(fs);
             Guide guide = m_component.Guide;
             if (null == guide)
             {
@@ -412,15 +415,12 @@ public partial class SGLSettings : UserControl
             //  We do this just in case we have more than one split of the same name
             List<Guide.Split> remainingSplits = [.. guide.Splits];
             bool isPhase = false;
-            while (!reader.EndOfStream)
+            Stream fs = openFileDialog.OpenFile();
+            foreach (string[] record in ReadRecord(fs))
             {
-                // この方法だと Note が複数行ある場合に正しくインポートできない
-                // 本家に元々ある処理なので、ここではとりあえずそのままにしておく
-                string line = reader.ReadLine();
-                int firstTabIndex = line.IndexOf('\t');
-                if (-1 == firstTabIndex)
+                if (record.Length <= 1)
                 {
-                    if (line == "#Phases")
+                    if (record[0].Equals("#Phases"))
                     {
                         isPhase = true;
                     }
@@ -428,8 +428,8 @@ public partial class SGLSettings : UserControl
                     continue;
                 }
 
-                string name = line.Substring(0, firstTabIndex);
-                string note = ((line.Length - 1) != firstTabIndex) ? line.Substring(firstTabIndex + 1) : "";
+                string name = record[0];
+                string note = record[1];
 
                 if (isPhase)
                 {
@@ -466,8 +466,9 @@ public partial class SGLSettings : UserControl
                     guide.Save(m_component.State.Run.FilePath);
                     System.Windows.Forms.MessageBox.Show(this, "We saved a backup of your old guide file at:\n\n\"" + backupFileName + "\"", "Guide succesfully imported");
                 }
-                catch (System.Exception)
+                catch (Exception)
                 {
+                    throw;
                 }
             }
             else
@@ -475,76 +476,80 @@ public partial class SGLSettings : UserControl
                 guide.Save(m_component.State.Run.FilePath);
             }
         }
-        catch (System.Exception exception) 
+        catch (Exception exception) 
         {
-            System.Windows.Forms.MessageBox.Show(this, "Failed to import tsv: " + exception.Message, "Import Failed!");
+            System.Windows.Forms.MessageBox.Show(this, "Failed to import file: " + exception.Message, "Import Failed!");
         }
-    }
-
-    private string buildOutpuFile(string name, string note)
-    {
-        if (name.Contains('\t'))
-        {
-            System.Windows.Forms.MessageBox.Show(this, "You have a split name with a tab in it and cannot export...\nPlease remove any tabs from your split names, and try again\nSplit Name: \"" + name + "\"", "Export Failed!");
-            return "";
-        }
-
-        return name + '\t' + note + '\n';
     }
 
     private void spreadsheetExport_Click(object sender, EventArgs e)
-	{
-        using SaveFileDialog dlg = new();
-        dlg.Filter = "tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt|All files (*.*)|*.*";
-        if (DialogResult.OK != dlg.ShowDialog(this))
-        {
-            return;
-        }
-
-        string fileName = dlg.FileName;
-        //fileName = System.IO.Path.GetDirectoryName(fileName) + "/" + System.IO.Path.GetFileNameWithoutExtension(fileName) + ".tsv";
-
-        StringBuilder outputFile = new();
-        Guide guide = m_component.Guide;
-        if (null != guide)
-        {
-            outputFile.Append("#Guides\n");
-            for (int i = 0; i < guide.Splits.Count; ++i)
-            {
-                string addline = buildOutpuFile(guide.Splits[i].Name, guide.Splits[i].Note);
-                if (string.IsNullOrEmpty(addline))
-                {
-                    return;
-                }
-
-                outputFile.Append(addline);
-            }
-
-            outputFile.Append("\n#Phases\n");
-            for (int i = 0; i < guide.Phases.Count; ++i)
-            {
-                string addline = buildOutpuFile(guide.Phases[i].Name.ToString(), guide.Phases[i].Note);
-                if (string.IsNullOrEmpty(addline))
-                {
-                    return;
-                }
-
-                outputFile.Append(addline);
-            }
-        }
-
-        if (!File.Exists(fileName))
-        {
-            if (!Directory.Exists(System.IO.Path.GetDirectoryName(fileName)))
-                return;
-        }
+    {
         try
         {
-            System.IO.File.WriteAllText(fileName, outputFile.ToString());
+            using SaveFileDialog dlg = new();
+            dlg.Filter = DIALOG_FILTER;
+            if (DialogResult.OK != dlg.ShowDialog(this))
+            {
+                return;
+            }
+
+            string filePath = dlg.FileName;
+            bool isTsv = System.IO.Path.GetExtension(filePath) == ".tsv";
+            Func<string, string, string> BuildRecord;
+            BuildRecord = isTsv ? IOHelper.BuildTsvRecord : IOHelper.BuildCsvRecord;
+
+            StringBuilder outputFile = new();
+            Guide guide = m_component.Guide;
+            if (null != guide)
+            {
+                outputFile.AppendLine("#Guides");
+                for (int i = 0; i < guide.Splits.Count; ++i)
+                {
+                    string name = guide.Splits[i].Name;
+                    string note = guide.Splits[i].Note;
+                    string addline = BuildRecord(name, note);
+                    if (string.IsNullOrEmpty(addline))
+                    {
+                        return;
+                    }
+
+                    outputFile.AppendLine(addline);
+                }
+
+                outputFile.AppendLine("");
+                outputFile.AppendLine("#Phases");
+                for (int i = 0; i < guide.Phases.Count; ++i)
+                {
+                    string name = guide.Phases[i].Name.ToString();
+                    string note = guide.Phases[i].Note;
+                    string addline = BuildRecord(name, note);
+                    if (string.IsNullOrEmpty(addline))
+                    {
+                        return;
+                    }
+
+                    outputFile.AppendLine(addline);
+                }
+            }
+
+            if (!File.Exists(filePath))
+            {
+                if (!Directory.Exists(System.IO.Path.GetDirectoryName(filePath)))
+                    return;
+            }
+
+            try
+            {
+                System.IO.File.WriteAllText(filePath, outputFile.ToString());
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
         catch (Exception exception)
         {
-            System.Windows.Forms.MessageBox.Show(this, "Failed to export tsv: " + exception.Message, "Export Failed!");
+            System.Windows.Forms.MessageBox.Show(this, "Failed to export file: " + exception.Message, "Export Failed!");
         }
     }
 }

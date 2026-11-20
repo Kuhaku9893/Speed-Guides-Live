@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../Test/Test.csproj" Id="1e82c9d9-e08a-4346-be13-fe3f3a5c16ce" />
   <Project Path="LiveSplit.SpeedGuidesLive.csproj" Id="b38a7fc8-7917-4f07-869e-bcedae6ba1c5" />
 </Solution>
