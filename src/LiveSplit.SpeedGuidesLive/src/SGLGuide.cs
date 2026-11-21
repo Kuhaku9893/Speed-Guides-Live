@@ -17,32 +17,61 @@ public class Guide
     public class Split
     {
         [XmlElement("Name")]
-        public string Name = "";
+        public virtual string Name { get; set; }
+        private string _note;
         [XmlElement("Note")]
-        public string Note = "";
+        public string Note {
+            get
+            {
+                if (_note is null)
+                {
+                    return "";
+                }
 
-        public Split(string name)
-        {
-            Name = name;
+                return _note;
+            }
+            set
+            {
+                _note = value;
+            }
         }
 
+        public Split(string name, string note = "")
+        {
+            Name = name;
+            Note = note;
+        }
+
+        // xml のために必要
         public Split()
         {
         }
     }
 
-    public class Phase
+    public class Phase : Split
     {
-        [XmlElement("Name")]
-        public TimerPhase Name;
-        [XmlElement("Note")]
-        public string Note = "";
-
-        public Phase(TimerPhase name)
+        public override string Name
         {
-            Name = name;
+            get
+            {
+                return TimerPhase.ToString();
+            }
+            set
+            {
+                Enum.TryParse(value,out TimerPhase);
+            }
         }
 
+        [XmlIgnore]
+        public TimerPhase TimerPhase;
+
+        public Phase(TimerPhase phase, string note = "")
+        {
+            TimerPhase = phase;
+            Note = note;
+        }
+
+        // xml のために必要
         public Phase()
         {
         }

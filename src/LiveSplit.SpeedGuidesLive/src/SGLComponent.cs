@@ -149,6 +149,7 @@ public class SGLComponent : LogicComponent
     private void M_state_RunManuallyModified(object sender, EventArgs e)
     {
         LoadGuide();
+        UpdateGuideWindow();
     }
 
     private void M_state_OnPause(object sender, EventArgs e)

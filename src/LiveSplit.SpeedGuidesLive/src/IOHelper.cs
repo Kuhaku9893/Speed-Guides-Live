@@ -91,7 +91,10 @@ public static class IOHelper
                         // " が関係していない場合
                         if (tempField.Contains("\""))
                         {
-                            throw new FormatException($"Line: {lineCount}. It is not enclosed in double quotes.");
+                            if (separator.Equals(','))
+                            {
+                                throw new FormatException($"Line: {lineCount}. It is not enclosed in double quotes.");
+                            }
                         }
 
                         fields.Add(ChangeDoubleQuoteAndNewline(tempField));

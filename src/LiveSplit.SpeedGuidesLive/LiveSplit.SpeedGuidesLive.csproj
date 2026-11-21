@@ -55,6 +55,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="src\DataGridViewEx.cs" />
+    <Compile Include="src\DataGridViewEx.Designer.cs">
+      <DependentUpon>DataGridViewEx.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -62,9 +66,6 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
     <Compile Include="src\IOHelper.cs" />
-    <Compile Include="src\NoScrollPanel.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="src\SGLGuide.cs" />
     <Compile Include="src\SGLGuideEditor.cs">
       <SubType>Form</SubType>
@@ -89,12 +90,6 @@
     <Compile Include="src\GrowLabel.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="src\SGLTextEditor.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="src\SGLTextEditor.Designer.cs">
-      <DependentUpon>SGLTextEditor.cs</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -103,15 +98,13 @@
     </EmbeddedResource>
     <EmbeddedResource Include="src\SGLGuideEditor.resx">
       <DependentUpon>SGLGuideEditor.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="src\SGLGuideWindow.resx">
       <DependentUpon>SGLGuideWindow.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="src\SGLSettings.resx">
       <DependentUpon>SGLSettings.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="src\SGLTextEditor.resx">
-      <DependentUpon>SGLTextEditor.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -435,7 +435,7 @@ public partial class SGLSettings : UserControl
                 {
                     for (int i = 0; i < guide.Phases.Count; ++i)
                     {
-                        if (guide.Phases[i].Name.ToString() == name)
+                        if (guide.Phases[i].Name == name)
                         {
                             guide.Phases[i].Note = note;
                         }
@@ -482,6 +482,22 @@ public partial class SGLSettings : UserControl
         }
     }
 
+    private void AppendSplitList(StringBuilder sb, Func<string, string, string> BuildRecord, string header, List<Guide.Split> splits)
+    {
+        sb.AppendLine("#Guides");
+        for (int i = 0; i < splits.Count; ++i)
+        {
+            string name = splits[i].Name;
+            string note = splits[i].Note;
+            string addline = BuildRecord(name, note);
+            if (string.IsNullOrEmpty(addline))
+            {
+                return;
+            }
+
+            sb.AppendLine(addline);
+        }
+    }
     private void spreadsheetExport_Click(object sender, EventArgs e)
     {
         try
@@ -502,34 +518,9 @@ public partial class SGLSettings : UserControl
             Guide guide = m_component.Guide;
             if (null != guide)
             {
-                outputFile.AppendLine("#Guides");
-                for (int i = 0; i < guide.Splits.Count; ++i)
-                {
-                    string name = guide.Splits[i].Name;
-                    string note = guide.Splits[i].Note;
-                    string addline = BuildRecord(name, note);
-                    if (string.IsNullOrEmpty(addline))
-                    {
-                        return;
-                    }
-
-                    outputFile.AppendLine(addline);
-                }
-
+                AppendSplitList(outputFile, BuildRecord, "#Guides", guide.Splits);
                 outputFile.AppendLine("");
-                outputFile.AppendLine("#Phases");
-                for (int i = 0; i < guide.Phases.Count; ++i)
-                {
-                    string name = guide.Phases[i].Name.ToString();
-                    string note = guide.Phases[i].Note;
-                    string addline = BuildRecord(name, note);
-                    if (string.IsNullOrEmpty(addline))
-                    {
-                        return;
-                    }
-
-                    outputFile.AppendLine(addline);
-                }
+                AppendSplitList(outputFile, BuildRecord, "#Phases", [..guide.Phases]);
             }
 
             if (!File.Exists(filePath))
