@@ -113,6 +113,7 @@ public partial class SGLSettings : UserControl
     {
         labelVersionText.Text = SGLFactory.VersionString;
         linkLabel1.Text = $"({autherLink})";
+        UpdateActiveSplitTextComponents();
     }
 
     public System.Xml.XmlNode GetSettings(System.Xml.XmlDocument document)
@@ -178,7 +179,6 @@ public partial class SGLSettings : UserControl
         m_windowSize = new Size(windowSizeWidth, windowSizeHeight);
 
         activeSplitTextCheckBox.Checked = 0 != m_activeSplitTxtOutputPath.Length;
-        UpdateActiveSplitTextComponents();
     }
 
     private XmlElement ToElement<T>(XmlDocument document, String name, T value)

@@ -295,7 +295,7 @@ partial class SGLSettings
 	// 
 	// debugResizeButton
 	// 
-	this.debugResizeButton.Location = new System.Drawing.Point(14, 63);
+	this.debugResizeButton.Location = new System.Drawing.Point(13, 63);
 	this.debugResizeButton.Name = "debugResizeButton";
 	this.debugResizeButton.Size = new System.Drawing.Size(105, 23);
 	this.debugResizeButton.TabIndex = 1;
@@ -305,7 +305,7 @@ partial class SGLSettings
 	// 
 	// debugCenterButton
 	// 
-	this.debugCenterButton.Location = new System.Drawing.Point(14, 26);
+	this.debugCenterButton.Location = new System.Drawing.Point(13, 26);
 	this.debugCenterButton.Name = "debugCenterButton";
 	this.debugCenterButton.Size = new System.Drawing.Size(105, 23);
 	this.debugCenterButton.TabIndex = 0;
@@ -343,7 +343,7 @@ partial class SGLSettings
 	// 
 	// spreadsheetExport
 	// 
-	this.spreadsheetExport.Location = new System.Drawing.Point(251, 55);
+	this.spreadsheetExport.Location = new System.Drawing.Point(289, 55);
 	this.spreadsheetExport.Name = "spreadsheetExport";
 	this.spreadsheetExport.Size = new System.Drawing.Size(75, 23);
 	this.spreadsheetExport.TabIndex = 7;
@@ -363,7 +363,7 @@ partial class SGLSettings
 	// 
 	// spreadsheetImport
 	// 
-	this.spreadsheetImport.Location = new System.Drawing.Point(170, 55);
+	this.spreadsheetImport.Location = new System.Drawing.Point(208, 55);
 	this.spreadsheetImport.Name = "spreadsheetImport";
 	this.spreadsheetImport.Size = new System.Drawing.Size(75, 23);
 	this.spreadsheetImport.TabIndex = 5;
@@ -375,7 +375,7 @@ partial class SGLSettings
 	// 
 	this.activeSplitTextDesc.AutoSize = true;
 	this.activeSplitTextDesc.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-	this.activeSplitTextDesc.Location = new System.Drawing.Point(185, 25);
+	this.activeSplitTextDesc.Location = new System.Drawing.Point(208, 25);
 	this.activeSplitTextDesc.Name = "activeSplitTextDesc";
 	this.activeSplitTextDesc.Size = new System.Drawing.Size(225, 13);
 	this.activeSplitTextDesc.TabIndex = 4;
@@ -384,7 +384,7 @@ partial class SGLSettings
 	// activeSplitTextCheckBox
 	// 
 	this.activeSplitTextCheckBox.AutoSize = true;
-	this.activeSplitTextCheckBox.Location = new System.Drawing.Point(6, 24);
+	this.activeSplitTextCheckBox.Location = new System.Drawing.Point(14, 24);
 	this.activeSplitTextCheckBox.Name = "activeSplitTextCheckBox";
 	this.activeSplitTextCheckBox.Size = new System.Drawing.Size(160, 17);
 	this.activeSplitTextCheckBox.TabIndex = 3;
@@ -394,7 +394,7 @@ partial class SGLSettings
 	// 
 	// activeSplitTextPathBtn
 	// 
-	this.activeSplitTextPathBtn.Location = new System.Drawing.Point(423, 20);
+	this.activeSplitTextPathBtn.Location = new System.Drawing.Point(427, 21);
 	this.activeSplitTextPathBtn.Name = "activeSplitTextPathBtn";
 	this.activeSplitTextPathBtn.Size = new System.Drawing.Size(28, 23);
 	this.activeSplitTextPathBtn.TabIndex = 2;
@@ -404,9 +404,9 @@ partial class SGLSettings
 	// 
 	// activeSplitTextPath
 	// 
-	this.activeSplitTextPath.Location = new System.Drawing.Point(172, 22);
+	this.activeSplitTextPath.Location = new System.Drawing.Point(208, 22);
 	this.activeSplitTextPath.Name = "activeSplitTextPath";
-	this.activeSplitTextPath.Size = new System.Drawing.Size(245, 20);
+	this.activeSplitTextPath.Size = new System.Drawing.Size(214, 20);
 	this.activeSplitTextPath.TabIndex = 1;
 	this.activeSplitTextPath.TextChanged += new System.EventHandler(this.activeSplitTextPath_TextChanged);
 	// 
