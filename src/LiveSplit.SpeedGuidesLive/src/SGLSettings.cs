@@ -66,7 +66,7 @@ public partial class SGLSettings : UserControl
 
     // オリジナル版との互換性のために tsv にも対応するけど、この改造版では csv を優先
     // 拡張子の指定が txt の場合は csv として入力・出力するが、拡張子は txt
-    private const string DIALOG_FILTER = "comma-separated files (*.csv)|*.csv|tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt";
+    private const string DIALOG_FILTER = "comma-separated files (*.csv)|*.csv|speed guides live files (*.sgl)|*.sgl|tab-separated files (*.tsv)|*.tsv|txt files (*.txt)|*.txt";
 
     public SGLSettings(SGLComponent component)
     {
@@ -387,6 +387,26 @@ public partial class SGLSettings : UserControl
         m_activeSplitTxtOutputPath = activeSplitTextPath.Text;
     }
 
+    private void makeSGLfileBackUpAndSave(Guide guide)
+    {
+        string existingFileName = Guide.SplitsPathToGuidePath(m_component.State.Run.FilePath);
+        string backupFileName = System.IO.Path.GetDirectoryName(m_component.State.Run.FilePath) + "/" + System.IO.Path.GetFileNameWithoutExtension(m_component.State.Run.FilePath) + ".backup.sgl";
+        if (!File.Exists(existingFileName))
+        {
+            guide.Save(m_component.State.Run.FilePath);
+        }
+
+        try
+        {
+            File.Copy(existingFileName, backupFileName, true);
+            guide.Save(m_component.State.Run.FilePath);
+            System.Windows.Forms.MessageBox.Show(this, "We saved a backup of your old guide file at:\n\n\"" + backupFileName + "\"", "Guide succesfully imported");
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
     private void spreadsheetImport_Click(object sender, EventArgs e)
 	{
         try
@@ -401,15 +421,24 @@ public partial class SGLSettings : UserControl
             }
 
             string filePath = openFileDialog.FileName;
-            bool isTsv = System.IO.Path.GetExtension(filePath) == ".tsv";
-            Func<Stream, IEnumerable<string[]>> ReadRecord;
-            ReadRecord = isTsv ? IOHelper.ReadTsvRecord : IOHelper.ReadCsvRecord;
+            string fileExtension = System.IO.Path.GetExtension(filePath);
 
             Guide guide = m_component.Guide;
             if (null == guide)
             {
                 return;
             }
+
+            if (fileExtension == ".sgl")
+            {
+                guide = Guide.Load(filePath);
+                makeSGLfileBackUpAndSave(guide);
+                return;
+            }
+
+            bool isTsv = fileExtension == ".tsv";
+            Func<Stream, IEnumerable<string[]>> ReadRecord;
+            ReadRecord = isTsv ? IOHelper.ReadTsvRecord : IOHelper.ReadCsvRecord;
 
             // Copy all of the possible splits...
             //  We do this just in case we have more than one split of the same name
@@ -456,25 +485,7 @@ public partial class SGLSettings : UserControl
                 }
             }
 
-            string existingFileName = Guide.SplitsPathToGuidePath(m_component.State.Run.FilePath);
-            string backupFileName = System.IO.Path.GetDirectoryName(m_component.State.Run.FilePath) + "/" + System.IO.Path.GetFileNameWithoutExtension(m_component.State.Run.FilePath) + ".backup.sgl";
-            if (File.Exists(existingFileName))
-            {
-                try
-                {
-                    File.Copy(existingFileName, backupFileName, true);
-                    guide.Save(m_component.State.Run.FilePath);
-                    System.Windows.Forms.MessageBox.Show(this, "We saved a backup of your old guide file at:\n\n\"" + backupFileName + "\"", "Guide succesfully imported");
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-            }
-            else
-            {
-                guide.Save(m_component.State.Run.FilePath);
-            }
+            makeSGLfileBackUpAndSave(guide);
         }
         catch (Exception exception) 
         {
@@ -510,7 +521,15 @@ public partial class SGLSettings : UserControl
             }
 
             string filePath = dlg.FileName;
-            bool isTsv = System.IO.Path.GetExtension(filePath) == ".tsv";
+            string fileExtension = System.IO.Path.GetExtension(filePath);
+
+            if (fileExtension == ".sgl")
+            {
+                m_component.Guide.Save(filePath);
+                return;
+            }
+
+            bool isTsv = fileExtension == ".tsv";
             Func<string, string, string> BuildRecord;
             BuildRecord = isTsv ? IOHelper.BuildTsvRecord : IOHelper.BuildCsvRecord;
 
