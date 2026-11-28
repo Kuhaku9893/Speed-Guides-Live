@@ -344,6 +344,13 @@ public partial class SGLGuideEditor : Form
             e.Handled = true;
             return;
         }
+        if (e.Control && e.KeyCode == Keys.D)
+        {
+            SetUndoCells(guideGrid.SelectedCells);
+            KeyDownCopyFromUpperCell();
+            e.Handled = true;
+            return;
+        }
         if (e.KeyCode == Keys.Delete)
         {
             SetUndoCells(guideGrid.SelectedCells);
@@ -493,4 +500,21 @@ public partial class SGLGuideEditor : Form
             fieldRowIndex++;
         }
     }
+    private void KeyDownCopyFromUpperCell()
+    {
+        int selectedCount = guideGrid.GetCellCount(DataGridViewElementStates.Selected);
+        if (selectedCount != 1)
+        {
+            return;
+        }
+
+        DataGridViewCell cell = guideGrid.SelectedCells[0];
+        if (cell.RowIndex <= 0)
+        {
+            return;
+        }
+
+        cell.Value = guideGrid[cell.ColumnIndex, cell.RowIndex - 1].Value;
+    }
+
 }

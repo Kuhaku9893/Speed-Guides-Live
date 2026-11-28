@@ -139,4 +139,40 @@ public partial class DataGridViewEx : DataGridView
 
         base.OnCellEndEdit(e);
     }
+
+    /// <summary>
+    /// 編集中のショートカットキー
+    /// </summary>
+    /// <param name="msg"></param>
+    /// <param name="keyData"></param>
+    /// <returns></returns>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData is (Keys.Control | Keys.Enter))
+        {
+            KeyDownSameValueIntoSelectedRange();
+        }
+        
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+    private void KeyDownSameValueIntoSelectedRange()
+    {
+        if (!IsCurrentCellInEditMode)
+        {
+            return;
+        }
+
+        EndEdit();
+
+        object value = CurrentCell.Value;
+        foreach (DataGridViewCell cell in SelectedCells)
+        {
+            if (cell.ReadOnly)
+            {
+                continue;
+            }
+
+            cell.Value = value;
+        }
+    }
 }
