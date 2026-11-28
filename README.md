@@ -7,7 +7,7 @@
 1. 入手した .dll ファイルを LiveSplit\Components フォルダに入れる
 1. LiveSplit を起動（すでに起動していた場合は再起動）
 1. LiveSplit 本体を右クリック → Edit Layout
-1. + → Other → Speed Guides Live_Plus を追加
+1. ＋ → Other → Speed Guides Live_Plus を追加
 1. 追加済み一覧の Speed Guides Live_Plus をダブルクリック
 1. Edit Guide をクリック
 1. それぞれのテキストを入力して Save
